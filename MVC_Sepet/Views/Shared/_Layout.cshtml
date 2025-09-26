@@ -26,13 +26,20 @@
 							<a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
 						</li>
 						<li class="nav-item mt-2">
-							<button type="button" class="btn btn-primary position-relative">
+							<a asp-action="MyCart" asp-controller="Home" class="btn btn-primary position-relative">
 								Sepet
 								<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-									0
+									@if (TempData["CartCount"]!=null)
+									{
+										<span>@TempData["CartCount"]</span>
+									}
+									else
+									{
+										<span>0</span>
+									}
 									
 								</span>
-							</button>
+							</a>
 						</li>
 					</ul>
 				</div>
