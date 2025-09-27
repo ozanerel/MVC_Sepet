@@ -35,6 +35,7 @@ app.UseSession(); //Session'ý kullanabilmek için bu middleware'i eklememiz gerek
 
 app.UseRouting();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllerRoute(

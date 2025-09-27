@@ -1,4 +1,5 @@
 ﻿using System.Diagnostics;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MVC_Sepet.CartModels;
 using MVC_Sepet.Models;
@@ -49,7 +50,15 @@ namespace MVC_Sepet.Controllers
                 Product = product
             };
 
-            cartSession.AddItem(cartModel);
+            if (product.UnitsInStock>0)
+            {
+                cartSession.AddItem(cartModel);
+            }
+            else
+            {
+                TempData["Error"] = "Ürün stoğu tükendi!";
+                return RedirectToAction("Index");
+            }
 
             SessionHelper.SetProductSession(HttpContext.Session, "sepet", cartSession);
 
@@ -85,7 +94,39 @@ namespace MVC_Sepet.Controllers
             {
                 return RedirectToAction("Index");
             }
-            
+
+            //İlgili ürün bilgileri Order Detail içerisine aktarılacak
+            Order order = new Order();
+            order.CustomerId = "VINET";
+            order.EmployeeId = 1;
+            order.OrderDate = DateTime.Now;
+
+            _context.Orders.Add(order);
+            if (_context.SaveChanges()>0)//SaveChanges bize int değer verir -1 ise hata +1 ise başarılı bu yüzden karar yapısında bu şekilde uyguluyoruz
+            {
+                OrderDetail orderDetail = new OrderDetail();
+                orderDetail.OrderId = order.OrderId;
+                foreach (var product in sepet.MyCart.Values)
+                {
+                    orderDetail.ProductId = product.Product.ProductId;
+                    orderDetail.UnitPrice = (decimal)product.Product.UnitPrice;//Product içerisinde nullable olduğu için hata veriyor bundan dolayı cast ettik
+                    orderDetail.Quantity = (short)product.Quantity;
+
+                    _context.OrderDetails.Add(orderDetail);
+                    _context.SaveChanges();
+
+                    Product p = _context.Products.Find(product.Product.ProductId);
+                    p.UnitsInStock -= (short)product.Quantity;
+
+                    _context.Update(p);
+                    _context.SaveChanges();
+                }
+            }
+            else
+            {
+                TempData["Error"] = "Sipariş oluşturulurken hata meydana geldi!";
+            }
+
             HttpContext.Session.Remove("sepet");
             TempData["Success"] = "Alışveriş tamamlandı! Sepetiniz boşaltıldı";
 

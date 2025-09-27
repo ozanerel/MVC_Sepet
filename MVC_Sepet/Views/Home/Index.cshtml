@@ -10,6 +10,12 @@
         <span>@TempData["Success"]</span>
     </div>
 }
+else if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">
+        <span>@TempData["Error"]</span>
+    </div>
+}
 
 <div class="row">
     @foreach (var item in Model)
@@ -18,7 +24,8 @@
             <div class="card">
                 <div class="card-body">
                     <h2>@item.ProductName</h2>
-                    <p>@item.UnitPrice</p>
+                    <p>Fiyat : @item.UnitPrice</p>
+                    <p>Stok : @item.UnitsInStock</p>
                     <a asp-action="AddToCart" asp-controller="Home"asp-route-id="@item.ProductId" class="btn btn-primary">Sepete Ekle</a>
                 </div>
             </div>
